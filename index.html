@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kanban - Tok de Art</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --line: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --dark: #18181b;
+      --dark-2: #27272a;
+      --accent: #0f172a;
+      --danger: #dc2626;
+      --warning: #ea580c;
+      --info: #2563eb;
+      --soft: #f8fafc;
+      --success: #16a34a;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--dark), #3f3f46);
+      color: white;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 42px;
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 760px;
+      color: #e4e4e7;
+      margin: 14px 0 0;
+    }
+
+    .primary-btn, .secondary-btn, .icon-btn {
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .primary-btn {
+      background: white;
+      color: var(--dark);
+      padding: 14px 18px;
+      border-radius: 18px;
+      font-weight: 700;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover,
+    .icon-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card .label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stat-card .value {
+      margin-top: 10px;
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .filters {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1.2fr 240px 180px 170px;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .field,
+    .filters input,
+    .filters select,
+    .modal input,
+    .modal select,
+    .modal textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      outline: none;
+      background: white;
+    }
+
+    .filters input:focus,
+    .filters select:focus,
+    .modal input:focus,
+    .modal select:focus,
+    .modal textarea:focus {
+      border-color: #a1a1aa;
+    }
+
+    .secondary-btn {
+      background: white;
+      color: var(--dark);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+    }
+
+    .board {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(280px, 1fr));
+      gap: 16px;
+      overflow-x: auto;
+      align-items: start;
+    }
+
+    .column {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 14px;
+      min-height: 420px;
+    }
+
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .column-title {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .column-count {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .dropzone {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty {
+      border: 1px dashed #c4c4c7;
+      background: rgba(255,255,255,0.7);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .task {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      cursor: grab;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .task-title {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .task-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge.baixa { background: #f4f4f5; color: #3f3f46; border-color: #e4e4e7; }
+    .badge.media { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge.alta { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .badge.urgente { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+    .task-meta {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+      color: #52525b;
+      font-size: 13px;
+    }
+
+    .note {
+      margin-top: 12px;
+      background: #fafafa;
+      border-radius: 16px;
+      padding: 12px;
+      color: #52525b;
+      font-size: 13px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .task-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions-left,
+    .actions-right {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #3f3f46;
+      font-weight: 700;
+    }
+
+    .danger { color: var(--danger); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal {
+      width: min(980px, 100%);
+      background: white;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .modal p {
+      margin: 8px 0 0;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-tip {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1200px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters { grid-template-columns: 1fr 1fr; }
+      .board { grid-template-columns: repeat(3, minmax(280px, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .container { padding: 14px; }
+      h1 { font-size: 32px; }
+      .stats { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .board { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero { padding: 20px; }
+      .modal { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Painel de gestão</div>
+        <h1>Kanban da empresa</h1>
+        <p>Visualize orçamentos, projetos, produção, montagem e pós-venda em um só lugar. Ideal para acompanhar a rotina da empresa e organizar cada cliente por etapa.</p>
+      </div>
+      <button class="primary-btn" id="newTaskBtn">+ Nova tarefa</button>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="label">Total de tarefas</div>
+        <div class="value" id="totalTasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Urgentes</div>
+        <div class="value" id="urgentTasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Em produção</div>
+        <div class="value" id="productionTasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Em montagem</div>
+        <div class="value" id="assemblyTasks">0</div>
+      </div>
+    </section>
+
+    <section class="filters">
+      <input id="searchInput" type="text" placeholder="Buscar por cliente, ambiente, responsável ou observação" />
+      <select id="priorityFilter">
+        <option value="Todas">Todas as prioridades</option>
+        <option value="Baixa">Baixa</option>
+        <option value="Média">Média</option>
+        <option value="Alta">Alta</option>
+        <option value="Urgente">Urgente</option>
+      </select>
+      <select id="assigneeFilter">
+        <option value="Todos">Todos responsáveis</option>
+      </select>
+      <button class="secondary-btn" id="clearFiltersBtn">Limpar filtros</button>
+    </section>
+
+    <section class="board" id="board"></section>
+
+    <div class="footer-tip">
+      As tarefas ficam salvas no navegador deste dispositivo. Ao publicar no GitHub Pages, a página continua funcionando normalmente.
+    </div>
+  </div>
+
+  <div class="overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Nova tarefa</h2>
+          <p>Cadastre e organize o fluxo da empresa em um quadro Kanban.</p>
+        </div>
+        <button class="secondary-btn" id="closeModalBtn">Fechar</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="title">Título</label>
+          <input id="title" type="text" placeholder="Ex.: Armário superior cozinha" />
+        </div>
+        <div class="form-group">
+          <label for="client">Cliente</label>
+          <input id="client" type="text" placeholder="Nome do cliente" />
+        </div>
+        <div class="form-group">
+          <label for="environment">Ambiente</label>
+          <input id="environment" type="text" placeholder="Ex.: Cozinha, Closet, Sala" />
+        </div>
+        <div class="form-group">
+          <label for="assignee">Responsável</label>
+          <input id="assignee" type="text" placeholder="Quem está cuidando" />
+        </div>
+        <div class="form-group">
+          <label for="dueDate">Prazo</label>
+          <input id="dueDate" type="date" />
+        </div>
+        <div class="form-group">
+          <label for="priority">Prioridade</label>
+          <select id="priority">
+            <option value="Baixa">Baixa</option>
+            <option value="Média" selected>Média</option>
+            <option value="Alta">Alta</option>
+            <option value="Urgente">Urgente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="columnId">Etapa atual</label>
+          <select id="columnId"></select>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 14px;">
+        <label for="notes">Observações</label>
+        <textarea id="notes" placeholder="Anotações importantes, condições de pagamento, status da produção, observações da montagem..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-btn" id="cancelBtn">Cancelar</button>
+        <button class="primary-btn" id="saveTaskBtn">Criar tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kanban_tok_de_art_html_v1';
+
+    const columns = [
+      { id: 'leads', title: 'Leads / Orçamentos' },
+      { id: 'projeto', title: 'Projeto' },
+      { id: 'producao', title: 'Produção' },
+      { id: 'montagem', title: 'Montagem' },
+      { id: 'posvenda', title: 'Pós-venda' }
+    ];
+
+    const defaultTasks = [
+      {
+        id: createId(),
+        title: 'Cozinha planejada',
+        client: 'Cliente Exemplo',
+        environment: 'Cozinha',
+        dueDate: '2026-04-22',
+        priority: 'Alta',
+        assignee: 'Datiane',
+        notes: 'Apresentar proposta final e alinhar condições de pagamento.',
+        columnId: 'leads'
+      },
+      {
+        id: createId(),
+        title: 'Closet casal',
+        client: 'Família Souza',
+        environment: 'Closet',
+        dueDate: '2026-04-24',
+        priority: 'Média',
+        assignee: 'Ryan',
+        notes: 'Projeto 3D em andamento para validação do cliente.',
+        columnId: 'projeto'
+      },
+      {
+        id: createId(),
+        title: 'Painel de TV',
+        client: 'Giovana',
+        environment: 'Sala',
+        dueDate: '2026-04-20',
+        priority: 'Alta',
+        assignee: 'Alex',
+        notes: 'Separar chapas e conferir ferragens antes do corte.',
+        columnId: 'producao'
+      },
+      {
+        id: createId(),
+        title: 'Consultório odontológico',
+        client: 'Dr. Marco',
+        environment: 'Consultório',
+        dueDate: '2026-04-23',
+        priority: 'Urgente',
+        assignee: 'Danilo',
+        notes: 'Montagem condicionada à revisão elétrica do ambiente.',
+        columnId: 'montagem'
+      },
+      {
+        id: createId(),
+        title: 'Assistência gaveta',
+        client: 'Joelma',
+        environment: 'Cozinha',
+        dueDate: '2026-04-29',
+        priority: 'Baixa',
+        assignee: 'Bianca',
+        notes: 'Agendar visita técnica e registrar retorno do cliente.',
+        columnId: 'posvenda'
+      }
+    ];
+
+    let tasks = loadTasks();
+    let editingId = null;
+    let draggedTaskId = null;
+
+    const board = document.getElementById('board');
+    const modal = document.getElementById('taskModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const saveTaskBtn = document.getElementById('saveTaskBtn');
+    const assigneeFilter = document.getElementById('assigneeFilter');
+
+    const form = {
+      title: document.getElementById('title'),
+      client: document.getElementById('client'),
+      environment: document.getElementById('environment'),
+      assignee: document.getElementById('assignee'),
+      dueDate: document.getElementById('dueDate'),
+      priority: document.getElementById('priority'),
+      columnId: document.getElementById('columnId'),
+      notes: document.getElementById('notes')
+    };
+
+    function createId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'id-' + Math.random().toString(36).slice(2) + Date.now();
+    }
+
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return [...defaultTasks];
+        const parsed = JSON.parse(saved);
+        return Array.isArray(parsed) ? parsed : [...defaultTasks];
+      } catch {
+        return [...defaultTasks];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function formatDate(date) {
+      if (!date) return 'Sem data';
+      const [y, m, d] = date.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function badgeClass(priority) {
+      const map = {
+        'Baixa': 'baixa',
+        'Média': 'media',
+        'Alta': 'alta',
+        'Urgente': 'urgente'
+      };
+      return map[priority] || 'media';
+    }
+
+    function fillColumnOptions() {
+      form.columnId.innerHTML = columns.map(col => `<option value="${col.id}">${col.title}</option>`).join('');
+    }
+
+    function renderAssigneeFilter() {
+      const current = assigneeFilter.value || 'Todos';
+      const names = [...new Set(tasks.map(task => (task.assignee || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+      assigneeFilter.innerHTML = `<option value="Todos">Todos responsáveis</option>` + names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if ([...assigneeFilter.options].some(opt => opt.value === current)) assigneeFilter.value = current;
+      else assigneeFilter.value = 'Todos';
+    }
+
+    function getFilteredTasks() {
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const priority = document.getElementById('priorityFilter').value;
+      const assignee = assigneeFilter.value;
+
+      return tasks.filter(task => {
+        const haystack = `${task.title} ${task.client} ${task.environment} ${task.assignee} ${task.notes}`.toLowerCase();
+        const okSearch = haystack.includes(search);
+        const okPriority = priority === 'Todas' || task.priority === priority;
+        const okAssignee = assignee === 'Todos' || task.assignee === assignee;
+        return okSearch && okPriority && okAssignee;
+      });
+    }
+
+    function renderStats() {
+      document.getElementById('totalTasks').textContent = tasks.length;
+      document.getElementById('urgentTasks').textContent = tasks.filter(t => t.priority === 'Urgente').length;
+      document.getElementById('productionTasks').textContent = tasks.filter(t => t.columnId === 'producao').length;
+      document.getElementById('assemblyTasks').textContent = tasks.filter(t => t.columnId === 'montagem').length;
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderBoard() {
+      const filtered = getFilteredTasks();
+
+      board.innerHTML = columns.map((column, index) => {
+        const columnTasks = filtered.filter(task => task.columnId === column.id);
+
+        return `
+          <div class="column" data-column="${column.id}">
+            <div class="column-header">
+              <div>
+                <div class="column-title">${column.title}</div>
+                <div class="column-count">${columnTasks.length} tarefa(s)</div>
+              </div>
+            </div>
+            <div class="dropzone" data-column="${column.id}">
+              ${columnTasks.length ? columnTasks.map(task => renderTask(task, index)).join('') : '<div class="empty">Arraste tarefas para esta etapa.</div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachBoardEvents();
+    }
+
+    function renderTask(task, columnIndex) {
+      const note = task.notes ? `<div class="note">${escapeHtml(task.notes)}</div>` : '';
+      return `
+        <div class="task" draggable="true" data-id="${task.id}">
+          <div class="task-top">
+            <div>
+              <div class="task-title">${escapeHtml(task.title || 'Sem título')}</div>
+              <div class="task-sub">${escapeHtml(task.environment || 'Sem ambiente definido')}</div>
+            </div>
+            <span class="badge ${badgeClass(task.priority)}">${escapeHtml(task.priority)}</span>
+          </div>
+
+          <div class="task-meta">
+            <div><strong>Cliente:</strong> ${escapeHtml(task.client || 'Não informado')}</div>
+            <div><strong>Responsável:</strong> ${escapeHtml(task.assignee || 'Sem responsável')}</div>
+            <div><strong>Prazo:</strong> ${escapeHtml(formatDate(task.dueDate))}</div>
+          </div>
+
+          ${note}
+
+          <div class="task-actions">
+            <div class="actions-left">
+              <button class="icon-btn" onclick="moveTask('${task.id}', -1)" ${columnIndex === 0 ? 'disabled' : ''}>◀</button>
+              <button class="icon-btn" onclick="moveTask('${task.id}', 1)" ${columnIndex === columns.length - 1 ? 'disabled' : ''}>▶</button>
+            </div>
+            <div class="actions-right">
+              <button class="icon-btn" onclick="editTask('${task.id}')">Editar</button>
+              <button class="icon-btn danger" onclick="deleteTask('${task.id}')">Excluir</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachBoardEvents() {
+      document.querySelectorAll('.task').forEach(el => {
+        el.addEventListener('dragstart', () => {
+          draggedTaskId = el.dataset.id;
+        });
+      });
+
+      document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.addEventListener('dragover', event => {
+          event.preventDefault();
+        });
+
+        zone.addEventListener('drop', event => {
+          event.preventDefault();
+          const newColumnId = zone.dataset.column;
+          const task = tasks.find(item => item.id === draggedTaskId);
+          if (!task) return;
+          task.columnId = newColumnId;
+          saveTasks();
+          renderAll();
+        });
+      });
+    }
+
+    function openModal(editing = false) {
+      modal.classList.add('show');
+      modalTitle.textContent = editing ? 'Editar tarefa' : 'Nova tarefa';
+      saveTaskBtn.textContent = editing ? 'Salvar alterações' : 'Criar tarefa';
+    }
+
+    function closeModal() {
+      modal.classList.remove('show');
+      clearForm();
+      editingId = null;
+    }
+
+    function clearForm() {
+      form.title.value = '';
+      form.client.value = '';
+      form.environment.value = '';
+      form.assignee.value = '';
+      form.dueDate.value = '';
+      form.priority.value = 'Média';
+      form.columnId.value = 'leads';
+      form.notes.value = '';
+    }
+
+    function getFormData() {
+      return {
+        title: form.title.value.trim(),
+        client: form.client.value.trim(),
+        environment: form.environment.value.trim(),
+        assignee: form.assignee.value.trim(),
+        dueDate: form.dueDate.value,
+        priority: form.priority.value,
+        columnId: form.columnId.value,
+        notes: form.notes.value.trim()
+      };
+    }
+
+    function saveTask() {
+      const data = getFormData();
+      if (!data.title) {
+        alert('Preencha o título da tarefa.');
+        form.title.focus();
+        return;
+      }
+
+      if (editingId) {
+        tasks = tasks.map(task => task.id === editingId ? { ...task, ...data, id: editingId } : task);
+      } else {
+        tasks.push({ id: createId(), ...data });
+      }
+
+      saveTasks();
+      closeModal();
+      renderAll();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return;
+      editingId = id;
+      form.title.value = task.title || '';
+      form.client.value = task.client || '';
+      form.environment.value = task.environment || '';
+      form.assignee.value = task.assignee || '';
+      form.dueDate.value = task.dueDate || '';
+      form.priority.value = task.priority || 'Média';
+      form.columnId.value = task.columnId || 'leads';
+      form.notes.value = task.notes || '';
+      openModal(true);
+    }
+
+    function deleteTask(id) {
+      const ok = confirm('Deseja excluir esta tarefa?');
+      if (!ok) return;
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      renderAll();
+    }
+
+    function moveTask(id, direction) {
+      const task = tasks.find(item => item.id === id);
+      if (!task) return;
+      const currentIndex = columns.findIndex(col => col.id === task.columnId);
+      const newIndex = currentIndex + direction;
+      if (newIndex < 0 || newIndex >= columns.length) return;
+      task.columnId = columns[newIndex].id;
+      saveTasks();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderAssigneeFilter();
+      renderStats();
+      renderBoard();
+    }
+
+    document.getElementById('newTaskBtn').addEventListener('click', () => {
+      clearForm();
+      editingId = null;
+      openModal(false);
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    saveTaskBtn.addEventListener('click', saveTask);
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('priorityFilter').value = 'Todas';
+      assigneeFilter.value = 'Todos';
+      renderBoard();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderBoard);
+    document.getElementById('priorityFilter').addEventListener('change', renderBoard);
+    assigneeFilter.addEventListener('change', renderBoard);
+
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeModal();
+    });
+
+    fillColumnOptions();
+    renderAll();
+
+    window.editTask = editTask;
+    window.deleteTask = deleteTask;
+    window.moveTask = moveTask;
+  </script>
+</body>
+</html>
